@@ -13,7 +13,7 @@ const SKY = {
   day: ['#2f8fe6', '#8fd0ff', '#e9f6ff'], dusk: ['#5b6fd6', '#f29ac0', '#ffd7b0'], hills: ['#6fb7f5', '#cfe9ff', '#f4fbff'],
   lake: ['#1f6fd0', '#7fc0f5', '#d8efff'], pink: ['#7d6be0', '#f08fc0', '#ffc9a8'], gold: ['#e8642a', '#ffa23f', '#ffe0a0']
 }
-function Sky({ kind, hills, sun }) {
+export function Sky({ kind, hills, sun }) {
   const f = useCurrentFrame(), c = SKY[kind]
   return <AbsoluteFill style={{ background: `linear-gradient(180deg, ${c[0]} 0%, ${c[1]} 55%, ${c[2]} 100%)`, overflow: 'hidden' }}>
     {sun && <div style={{ position: 'absolute', left: '62%', top: '46%', width: 520, height: 520, borderRadius: '50%', background: 'radial-gradient(circle, #fff8 0%, #ffd58a66 30%, transparent 70%)', filter: 'blur(10px)' }} />}
@@ -32,7 +32,7 @@ function Sky({ kind, hills, sun }) {
 const Glass = ({ style, children }) => <div style={{ background: 'rgba(255,255,255,.55)', backdropFilter: 'blur(30px)', border: '2px solid rgba(255,255,255,.7)', boxShadow: '0 40px 120px rgba(20,30,80,.28)', borderRadius: 44, ...style }}>{children}</div>
 
 // a screenshot floating in 3D: flies in, then drifts
-function Card({ src, w, x = 0, y = 0, at = 0, ry = -18, rx = 8, rz = 0, z = 0, from = 'bottom', radius = 28 }) {
+export function Card({ src, w, x = 0, y = 0, at = 0, ry = -18, rx = 8, rz = 0, z = 0, from = 'bottom', radius = 28 }) {
   const f = useCurrentFrame() - at, s = spring({ frame: f, fps: FPS, config: { damping: 16, mass: 0.9, stiffness: 90 } })
   const bob = Math.sin(f / 26) * 10, sway = Math.sin(f / 40) * 3
   const dx = from === 'left' ? -900 : from === 'right' ? 900 : 0, dy = from === 'bottom' ? 700 : from === 'top' ? -700 : 0
@@ -41,7 +41,7 @@ function Card({ src, w, x = 0, y = 0, at = 0, ry = -18, rx = 8, rz = 0, z = 0, f
     <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(${115 + sway * 6}deg, rgba(255,255,255,.22) 0%, transparent 34%)` }} />
   </div>
 }
-const Stage = ({ children }) => <AbsoluteFill style={{ perspective: 2200, transformStyle: 'preserve-3d' }}>{children}</AbsoluteFill>
+export const Stage = ({ children }) => <AbsoluteFill style={{ perspective: 2200, transformStyle: 'preserve-3d' }}>{children}</AbsoluteFill>
 
 // words that blur in one after another, the last one tinted
 function Words({ text, at = 0, gap = 6, size = 120, color = '#0b0b10', tint = '#2b7fff', top = '50%', weight = 500 }) {
@@ -137,5 +137,21 @@ export function Promo() {
   return <AbsoluteFill style={{ background: '#000' }}>
     {SCENES.map((S, i) => <Sequence key={i} from={F(t[i])} durationInFrames={F(t[i + 1] - t[i])}><S /></Sequence>)}
     <PixelCut /><Audio src={staticFile('audio.wav')} />
+  </AbsoluteFill>
+}
+
+// Thumbnails: bold title over the studio and games, built from the same pieces.
+export function Thumb({ v }) {
+  const T = { fontFamily: font, fontWeight: 800, letterSpacing: -4, lineHeight: 0.95, color: '#fff', textShadow: '0 10px 40px rgba(40,10,90,.55)' }
+  const Badge = ({ c, children, style }) => <div style={{ display: 'inline-block', fontFamily: font, fontWeight: 800, color: '#fff', background: c, borderRadius: 22, padding: '14px 30px', boxShadow: '0 20px 50px rgba(0,0,0,.35)', ...style }}>{children}</div>
+  return <AbsoluteFill><Sky kind="pink" sun /><Stage>
+    {v ? <><Card src="studio.png" w={1500} x={60} y={250} ry={-16} rx={10} at={-200} /><Card src="games.png" w={420} x={-330} y={650} ry={20} rx={6} z={300} at={-200} /><Card src="platforms.png" w={620} x={260} y={700} ry={-20} rx={6} z={360} at={-200} /></>
+      : <><Card src="studio.png" w={1250} x={470} y={60} ry={-20} rx={9} at={-200} /><Card src="games.png" w={330} x={90} y={190} ry={18} rx={5} z={320} at={-200} /></>}
+  </Stage>
+    <div style={{ position: 'absolute', left: v ? 70 : 90, top: v ? 150 : 140, width: v ? 940 : 900 }}>
+      <img src={staticFile('logo.png')} style={{ width: v ? 150 : 120, marginBottom: 26, filter: 'drop-shadow(0 20px 40px rgba(60,20,120,.5))' }} />
+      <div style={{ ...T, fontSize: v ? 150 : 132 }}>Stream your<br /><span style={{ color: '#ffe07a' }}>phone game</span><br />like a pro</div>
+      <div style={{ marginTop: 34, display: 'flex', gap: 18, flexWrap: 'wrap' }}><Badge c="#ef4444" style={{ fontSize: v ? 52 : 44 }}>● LIVE on 14 platforms</Badge><Badge c="#16a34a" style={{ fontSize: v ? 52 : 44 }}>FREE</Badge></div>
+    </div>
   </AbsoluteFill>
 }
