@@ -41,14 +41,14 @@ Streaming a mobile game usually takes a capture card or a mirroring app, then OB
 
 | | |
 |---|---|
-| 📱 **Plug in and it's detected** | No capture card and nothing to install on an Android phone. On iPhone, use a USB cable (Mac) or AirPlay. |
-| 🎯 **Stream one app, not your phone** | Pick your game and only that game goes on stream. Notifications and other apps are covered. |
-| 🎮 **Play with keyboard, mouse or pad** | Emulator-style key maps with WASD, mouse aim, a free cursor and screen triggers. |
-| 🌈 **Overlays included** | 56 name banners, 60 animated stream scenes, 20 alert effects and 24 caption styles. |
-| 📡 **Every platform at once** | YouTube, Twitch, Kick, Instagram, TikTok and 9 more, each with its own scene, size and quality. |
-| 🎙️ **Studio-grade audio** | Multi-mic mixer, 42 natural voices, 16 sound effects and offline live captions. |
+| **Plug in and it's detected** | No capture card and nothing to install on an Android phone. On iPhone, use a USB cable (Mac) or AirPlay. |
+| **Stream one app, not your phone** | Pick your game and only that game goes on stream. Notifications and other apps are covered. |
+| **Play with keyboard, mouse or pad** | Emulator-style key maps with WASD, mouse aim, a free cursor and screen triggers. |
+| **Overlays included** | 56 name banners, 60 animated stream scenes, 20 alert effects and 24 caption styles. |
+| **Every platform at once** | YouTube, Twitch, Kick, Instagram, TikTok and 9 more, each with its own scene, size and quality. |
+| **Studio-grade audio** | Multi-mic mixer, 42 natural voices, 16 sound effects and offline live captions. |
 
-## 🌟 Highlights
+## Highlights
 
 <table>
 <tr>
@@ -57,12 +57,12 @@ Streaming a mobile game usually takes a capture card or a mirroring app, then OB
 </td>
 <td width="68%" valign="top">
 
-### 🕹️ Games library
+### Games library
 Posters for 18 popular games sit at the bottom of the Scene tab. Each card is tagged **Mobile**, **PC** or **Console**. Click one to see its stream presets.
 
 <img src="docs/screenshots/presets.png" alt="Preset picker" width="100%" />
 
-### 🎨 One-click presets
+### One-click presets
 Phone games, PC & console and Studio layouts, in horizontal or vertical: fullscreen with facecam, clean gameplay, side cam with fade, facecam frame with title, and more.
 
 </td>
@@ -73,14 +73,14 @@ Phone games, PC & console and Studio layouts, in horizontal or vertical: fullscr
 <tr>
 <td width="50%" valign="top">
 
-### 🎙️ Voice changer
+### Voice changer
 42 natural voices (female, male, kids, characters, robots, radio) powered by Signalsmith Stretch. Record a 4-second test and preview any voice, or build and save your own with pitch, character, robot, echo and room.
 
 <img src="docs/screenshots/voice.png" alt="Voice changer" width="100%" />
 </td>
 <td width="50%" valign="top">
 
-### 📡 14 streaming platforms
+### 14 streaming platforms
 YouTube (several accounts), Twitch, Kick, Facebook, Instagram, TikTok, X, Trovo, Rumble, Loco, DLive, LinkedIn, Vimeo and any custom RTMP server. Stream to all of them at the same time.
 
 <img src="docs/screenshots/platforms.png" alt="Platform library" width="100%" />
@@ -89,14 +89,14 @@ YouTube (several accounts), Twitch, Kick, Facebook, Instagram, TikTok, X, Trovo,
 <tr>
 <td width="50%" valign="top">
 
-### 🌈 Animated overlays
+### Animated overlays
 Starting soon, Be right back and Ending scenes with moving backgrounds. Every preset is editable and imported in one click.
 
 <img src="docs/screenshots/overlays.png" alt="Stream scenes library" width="100%" />
 </td>
 <td width="50%" valign="top">
 
-### 💬 Live captions + styles
+### Live captions + styles
 Free, offline speech-to-text in English, Hindi, Hinglish, Gujarati and Telugu, with 24 caption styles such as karaoke, word box, neon and movie subtitle.
 
 <img src="docs/screenshots/captions.png" alt="Caption styles library" width="100%" />
@@ -105,14 +105,14 @@ Free, offline speech-to-text in English, Hindi, Hinglish, Gujarati and Telugu, w
 <tr>
 <td width="50%" valign="top">
 
-### ✏️ Annotation tools
+### Annotation tools
 Draw on the stream or over your whole screen: pen, highlighter, shapes, arrows, text, numbered steps, laser pointer, spotlight, timer and boards (white, black, chalk, grid). Built for teaching live.
 
 <img src="docs/screenshots/annotate.png" alt="Annotation toolbar" width="100%" />
 </td>
 <td width="50%" valign="top">
 
-### ✨ Alert effects
+### Alert effects
 Confetti, coin rain, neon, glitch and more. They play for Super Chats, members, chat messages, stream start and subscribe reminders.
 
 <img src="docs/screenshots/alerts.png" alt="Alert effects library" width="100%" />
@@ -121,14 +121,14 @@ Confetti, coin rain, neon, glitch and more. They play for Super Chats, members, 
 <tr>
 <td width="50%" valign="top">
 
-### 🔴 Go Live + Record
+### Go Live + Record
 Pick which platforms go live from the Go Live button. Record in 2K or 4K, the whole studio or just one frame or scene.
 
 <img src="docs/screenshots/golive.png" alt="Go Live platform popup" width="100%" />
 </td>
 <td width="50%" valign="top">
 
-### 🎬 Recording settings
+### Recording settings
 Choose what to record, the size and the quality, then open the take in the built-in editor for auto zooms, cuts and MP4 / GIF export.
 
 <img src="docs/screenshots/record.png" alt="Recording settings popup" width="100%" />
@@ -137,14 +137,14 @@ Choose what to record, the size and the quality, then open the take in the built
 <tr>
 <td width="50%" valign="top">
 
-### 🗂️ Frames, scenes & sources
+### Frames, scenes & sources
 One stacked tree of every frame, scene and source. Search, hide, reorder and open settings without leaving the studio.
 
 <img src="docs/screenshots/manager.png" alt="Frames, scenes and sources manager" width="60%" />
 </td>
 <td width="50%" valign="top">
 
-### ⚡ Header quick controls
+### Header quick controls
 The controls you use most sit in the title bar: phone and mic volume, scene switcher, annotate, screen draw, pointer, record, captions and more. Choose which ones show.
 
 <img src="docs/screenshots/header.png" alt="Header quick controls" width="100%" />
@@ -152,13 +152,13 @@ The controls you use most sit in the title bar: phone and mic volume, scene swit
 </tr>
 </table>
 
-## ✨ Features
+## Features
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### 📱 Phone capture
+### Phone capture
 - **Android:** the open-source **scrcpy** server over ADB. H.264 up to 1080p60, phone audio on Android 11+, USB or Wi-Fi.
 - **iPhone / iPad:** USB capture on Mac (the same way QuickTime does it) and a built-in **AirPlay receiver**.
 - **Clean screen:** hides notifications, Game Booster pop-ups and floating apps while you stream, then restores them.
@@ -166,17 +166,17 @@ The controls you use most sit in the title bar: phone and mic volume, scene swit
 - **Phone controls:** Home, Back, Recents, volume, lock, screenshot, refresh and restart.
 - **Phone stats:** live CPU, GPU, RAM, temperatures and battery in ring gauges.
 
-### 🎯 Single-app streaming
+### Single-app streaming
 - **Play on phone:** anything that isn't the selected app is covered on stream.
 - **Isolated:** run the app on a private virtual display and play it from the preview.
 - **Use current app:** swap a source to whatever is open on the phone in one click.
 
-### 🎮 Key mapping
+### Key mapping
 - Taps, hold / toggle / repeat, joystick, mouse aim, free look, skill cast and macros.
 - **Free cursor** when the map, bag or a crate is open, and **screen triggers** that react to what's on screen.
 - **Controller support** for Xbox and PlayStation pads, including analog sticks.
 
-### 🙂 Face tracking (webcam)
+### Face tracking (webcam)
 - **Auto center** and **zoom when talking**, with smooth spring motion.
 - **Face blur** and **hide when away**.
 - A side cam layout at full height with an edge fade.
@@ -184,7 +184,7 @@ The controls you use most sit in the title bar: phone and mic volume, scene swit
 </td>
 <td width="50%" valign="top">
 
-### 🎬 Frames, scenes & sources
+### Frames, scenes & sources
 - **Frames** hold scenes for each aspect ratio: 16:9, 9:16, 1:1, 4:5 and more. Each frame can stream to its own platforms at the same time.
 - **Linked frames:** a child frame follows its parent's scenes but keeps its own layout.
 - **Frames side by side** in a separate, bezel-less window.
@@ -192,20 +192,20 @@ The controls you use most sit in the title bar: phone and mic volume, scene swit
 - **Zoom inside a source** and **move inside** it, plus fit / fill / stretch, crop, green screen, LUTs, radius, border and shadow.
 - **Undo / redo** (100 steps), snap guides and align buttons.
 
-### 🔴 Live & record
+### Live & record
 - **14 platforms** and **simultaneous streams**, including several YouTube accounts.
 - Scene, size, bitrate and quality per stream, with per-stream status.
 - **VideoToolbox** hardware encoding, auto-reconnect, auto bitrate and a health graph.
 - Record in up to **4K**: the whole studio, one frame or one scene.
 - **Recording editor:** auto zooms on clicks, styled backgrounds, cuts, speed and notes, then export as MP4 or GIF.
 
-### 🎙️ Audio
+### Audio
 - **Advanced mixer:** gain, delay, noise gate, EQ, compressor and pan for each channel.
 - **Multiple mics** as scene sources, plus **RNNoise** noise removal.
 - **Voice changer** with 42 voices, custom voices and AI voice changer apps (virtual mic).
 - **16 sound effects**, background music that ducks under your voice, push-to-talk and a soundboard.
 
-### ⚙️ Automation & settings
+### Automation & settings
 - **Switch scene when you talk**, open a game or go home.
 - **Scene hotkeys** that work while you're in a game.
 - **Profiles** with export and import, and **Reset everything**.
@@ -217,7 +217,7 @@ The controls you use most sit in the title bar: phone and mic volume, scene swit
 
 Every feature is listed on the **What's new** page in the app, with a button that takes you to it. Meroro checks GitHub for new versions and updates itself.
 
-### 🕹️ Ready-made game maps & presets
+### Ready-made game maps & presets
 
 | Game | Key map | Stream presets |
 |---|---|---|
@@ -230,7 +230,7 @@ Every feature is listed on the **What's new** page in the app, with a button tha
 
 <img src="docs/screenshots/keys.png" alt="Key mapping editor" width="100%" />
 
-## 🚀 Getting started
+## Getting started
 
 ### Requirements
 - macOS 12+ (Apple Silicon or Intel) or Windows 10/11.
@@ -244,7 +244,7 @@ Every feature is listed on the **What's new** page in the app, with a button tha
 4. In the **Stream** tab, press **+** to add platforms and paste their stream keys.
 5. Press **Go Live**. Use the button's settings icon to pick which platforms go live.
 
-## ⌨️ Keyboard shortcuts
+## Keyboard shortcuts
 
 | Shortcut | Action |
 |---|---|
@@ -259,7 +259,7 @@ Every feature is listed on the **What's new** page in the app, with a button tha
 
 Push-to-talk and soundboard keys are set in the **Sound** tab.
 
-## 🧠 How it works
+## How it works
 
 ```mermaid
 flowchart LR
@@ -298,7 +298,7 @@ flowchart LR
 - **Audio graph.** Each channel runs gain → delay → noise gate → EQ → compressor → pan. The voice changer is [Signalsmith Stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) in an AudioWorklet.
 - **Captions offline.** [Vosk](https://alphacephei.com/vosk/) runs in a Web Worker. The model is downloaded once per language and then works without internet.
 
-## 🛠️ Development
+## Development
 
 ```bash
 git clone https://github.com/kali23041/Meroro.git && cd Meroro
@@ -349,7 +349,7 @@ scripts/fetch-bins.mjs       downloads binaries, builds ioscap, draws the icon
 
 Electron · React 19 · Tailwind CSS v4 · Radix UI · Lucide · electron-vite · electron-builder · WebCodecs · WebGL · WebAudio · RNNoise · Signalsmith Stretch · Vosk · FFmpeg · scrcpy · ADB · AVFoundation / VideoToolbox · UxPlay
 
-## ❓ FAQ
+## FAQ
 
 <details>
 <summary><b>Do I need to install anything on my phone?</b></summary>
@@ -381,7 +381,7 @@ iPhone USB capture is treated as a camera by macOS. Screen and window sources ne
 No. Meroro saves the previous settings and puts them back when you turn Clean screen off.
 </details>
 
-## 🙏 Credits
+## Credits
 
 - Android capture uses the server from [**scrcpy**](https://github.com/Genymobile/scrcpy) by Genymobile (Apache 2.0).
 - The AirPlay receiver is [**UxPlay**](https://github.com/FDH2/UxPlay) (GPL-3.0). It is installed separately and not bundled.
@@ -391,11 +391,11 @@ No. Meroro saves the previous settings and puts them back when you turn Clean sc
 - FFmpeg comes from [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static). ADB comes from the Android SDK Platform-Tools.
 - Game posters are fetched at runtime from public sources and are not bundled. Game names, YouTube, Twitch and the other platforms, iPhone and AirPlay are trademarks of their owners. Meroro is an independent project and is not affiliated with them.
 
-## 📄 License
+## License
 
 Meroro is released under the [MIT License](LICENSE). Third-party components listed in Credits keep their own licenses.
 
-## 📬 Contact
+## Contact
 
 **Kartik Sabale** · [kartiksabale.com](https://kartiksabale.com) · [hello@kartiksabale.com](mailto:hello@kartiksabale.com)
 
