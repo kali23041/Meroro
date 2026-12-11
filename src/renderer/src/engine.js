@@ -69,6 +69,43 @@ function avcCodec(d) { // codec string from the SPS inside an Annex B config pac
 export const MIX0 = { pan: 0, low: 0, mid: 0, high: 0, comp: 0, delay: 0, gate: 0, hp: false, mon: false }
 export class Engine {
   s = { fps: 30 }
+  // ---- video sources: playback controls, ducking under your voice, YouTube loading ----
+  ytp = {}; ytErr = {}
+  _yt = api.on('ytdl:progress', p => { this.ytp[p.id] = p })
+  reopen(id) { this.res[id]?.stop?.(); delete this.res[id]; delete this.ytErr[id]; this.sync() }
+  videoEl(id) { const e = this.res[id]?.el; return e instanceof HTMLVideoElement ? e : null }
+  videoCtl(id, cmd, a) {
+    const v = this.videoEl(id); if (!v) return
+    if (cmd === 'toggle') v.paused ? v.play().catch(() => {}) : v.pause()
+    else if (cmd === 'play') v.play().catch(() => {})
+    else if (cmd === 'pause') v.pause()
+    else if (cmd === 'seek') v.currentTime = Math.max(0, Math.min(v.duration || 0, a))
+    else if (cmd === 'skip') v.currentTime = Math.max(0, Math.min(v.duration || 0, v.currentTime + a))
+    else if (cmd === 'restart') { v.currentTime = 0; v.play().catch(() => {}) }
+    else if (cmd === 'rate') v.playbackRate = a
+  }
+  videoTick(l) {
+    const r = this.res[l.id], v = r?.el; if (!r?.g || !(v instanceof HTMLVideoElement)) return
+    v.loop = l.loop ?? !l.yt
+    const talk = (l.duck || l.talkPause) && this.talking()
+    if (l.talkPause) { // pause while you talk, carry on when you stop
+      if (talk && !v.paused) { v.pause(); r.held = true } else if (!talk && r.held) { r.held = false; v.play().catch(() => {}) }
+    }
+    const want = !(l.sound ?? !!l.yt) ? 0 : (l.vol ?? 1) * (talk && l.duck ? l.duckTo ?? 0.25 : 1)
+    if (Math.abs((r.gv ?? -1) - want) > 0.001) { r.g.gain.setTargetAtTime(want, this.ac.currentTime, 0.12); r.gv = want }
+  }
+  ytWait(ctx, l, g, H) { // drawn in the video's box until it is ready
+    const id = ((l.yt || '').match(/(?:youtu\.be\/|v=|\/shorts\/|\/live\/|\/embed\/)([\w-]{11})/) || [])[1], p = this.ytp[id] || this.ytp._install, err = this.ytErr[l.id]
+    const w = g.w, h = g.h, s = Math.min(w, h)
+    ctx.save(); ctx.translate(g.cx, g.cy); ctx.rotate(g.rot || 0)
+    ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, l.radius * s); ctx.fillStyle = '#111114'; ctx.fill()
+    const r = s * 0.12; ctx.fillStyle = err ? '#52525b' : '#ff0033'; ctx.beginPath(); ctx.roundRect(-r * 1.4, -r - s * 0.08, r * 2.8, r * 2, r * 0.45); ctx.fill()
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-r * 0.4, -r * 0.55 - s * 0.08); ctx.lineTo(r * 0.6, -s * 0.08); ctx.lineTo(-r * 0.4, r * 0.55 - s * 0.08); ctx.fill()
+    ctx.font = `600 ${Math.max(12, s * 0.05)}px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = err ? '#fca5a5' : '#e4e4e7'
+    ctx.fillText(err ? err.slice(0, 70) : !l.yt ? 'Paste a YouTube link in Properties' : p ? `${p.stage}${p.pct < 100 ? ' · ' + Math.round(p.pct) + '%' : '…'}` : 'Loading YouTube video…', 0, r + s * 0.04)
+    if (p && !err && p.pct < 100) { const bw = w * 0.5; ctx.fillStyle = '#ffffff22'; ctx.fillRect(-bw / 2, r + s * 0.08, bw, s * 0.012); ctx.fillStyle = '#ff0033'; ctx.fillRect(-bw / 2, r + s * 0.08, bw * p.pct / 100, s * 0.012) }
+    ctx.restore()
+  }
   // ---- phones as webcams ----
   wcams = {}; camGen = {}; acam = {}
   _phoneCams = [
@@ -549,6 +586,7 @@ export class Engine {
     // when the picture is smaller than its box, zx / zy slide it inside the box (0 = left/top, 1 = right/bottom)
     const ox = box ? (bw - dw) * ((l.zx ?? 0.5) - 0.5) : 0, oy = box ? (bh - dh) * ((l.zy ?? 0.5) - 0.5) : 0
     const g = this.geo[l.id] = { cx: l.x * W, cy: l.y * H, w: box ? bw : dw, h: box ? bh : dh, pw: dw, ph: dh, ox, oy, canX: box && (dw < bw - 1 || (src && sw < src[1] * (1 - l.crop[0] - l.crop[2]) - 1)), canY: box && (dh < bh - 1 || (src && sh < src[2] * (1 - l.crop[1] - l.crop[3]) - 1)), rot: l.rot * Math.PI / 180, sx, sy, sw, sh, flip: l.flip, phone: l.type === 'phone' && !!src }
+    if (!src && l.type === 'video' && l.yt !== undefined) return this.ytWait(ctx, l, g, H)
     if ((!src && !['text', 'color', 'chat', 'alert', 'mask', 'goal', 'lower', 'banner', 'fxbg', 'fxtext', 'caption'].includes(l.type)) || (l.type === 'lower' && !this.lowerOn(l)) || (l.type === 'alert' && !this.alerting)) return // nothing to draw yet, but still selectable
     const x = -dw / 2 + ox, y = -dh / 2 + oy, gr = l.grade, path = () => { ctx.beginPath(); ctx.roundRect(x, y, dw, dh, l.radius * Math.min(dw, dh)) }
     ctx.save()
@@ -564,7 +602,7 @@ export class Engine {
     if (fl) ctx.filter = fl
     if (l.flip) ctx.scale(-1, 1)
     if (src) this.drawSrc(l, src, sx, sy, sw, sh, x, y, dw, dh)
-    if (l.type === 'video') { const r = this.res[l.id]; if (r?.g) { r.g.gain.value = l.sound ? l.vol ?? 1 : 0; r.el.loop = l.loop !== false } }
+    if (l.type === 'video') this.videoTick(l)
     if (src && l.type === 'screen') this.layerPtr(l, src, sx, sy, sw, sh, x, y, dw, dh, H)
     else if (l.type === 'color') {
       const gd = ctx.createLinearGradient(x, y, x + dw, y + dh); gd.addColorStop(0, l.color); gd.addColorStop(1, l.color2 || l.color)
@@ -673,11 +711,11 @@ export class Engine {
     for (const l of all) {
       if (!(['webcam', 'screen', 'image', 'video', 'browser'].includes(l.type) || (l.type === 'banner' && l.src)) || keep.has(l.id)) continue
       keep.add(l.id)
-      const key = l.type + '|' + (l.src || '') + '|' + (l.res || '') + '|' + (l.capFps || '') + '|' + (l.camRot || 0) + '|' + (this.camGen[l.src] || 0)
+      const key = l.type + '|' + (l.src || '') + '|' + (l.yt || '') + '|' + (l.ytq || '') + '|' + (l.res || '') + '|' + (l.capFps || '') + '|' + (l.camRot || 0) + '|' + (this.camGen[l.src] || 0)
       if (this.res[l.id]?.key === key) continue
       this.res[l.id]?.stop?.()
       const r = this.res[l.id] = { key }
-      if (l.src) this.open(l, r).then(() => this.res[l.id] !== r && r.stop?.()).catch(e => this.onError?.(e))
+      if (l.src || (l.type === 'video' && l.yt)) this.open(l, r).then(() => this.res[l.id] !== r && r.stop?.()).catch(e => { if (l.yt) this.ytErr[l.id] = String(e.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''); this.onError?.(e) })
     }
     for (const id in this.res) if (!keep.has(id)) { this.res[id].stop?.(); delete this.res[id] }
   }
@@ -714,15 +752,18 @@ export class Engine {
       await api.invoke('browser:open', l.id, l.src)
       r.stop = () => api.send('browser:close', l.id)
     } else {
-      const vid = l.type === 'video'
-      const url = URL.createObjectURL(new Blob([await api.invoke('file:read', l.src)], vid ? { type: /\.webm$/i.test(l.src) ? 'video/webm' : 'video/mp4' } : {}))
-      r.stop = () => URL.revokeObjectURL(url)
-      if (vid) { // video files: their sound goes through its own gain into the stream mix (off unless the source asks for it)
-        const v = document.createElement('video'); v.loop = l.loop !== false; v.src = url
-        r.g = this.ac.createGain(); r.g.gain.value = 0; this.ac.createMediaElementSource(v).connect(r.g); r.g.connect(this.master); r.g.connect(this.ac.destination)
-        const st0 = r.stop; r.stop = () => { st0?.(); v.pause(); r.g.disconnect() }
-        await v.play(); r.el = v }
-      else { const i = new Image(); i.src = url; await i.decode(); r.el = i }
+      if (l.type === 'video') { // video files stream from disk (byte ranges, so long videos start at once); YouTube links are saved first
+        delete this.ytErr[l.id]
+        const path = l.yt ? await api.invoke('ytdl:get', l.yt, l.ytq || 1080) : l.src
+        if (this.res[l.id] !== r) return
+        const v = document.createElement('video'); v.crossOrigin = 'anonymous'; v.preload = 'auto'; v.playsInline = true; v.loop = l.loop ?? !l.yt; v.src = await api.invoke('media:url', path)
+        r.g = this.ac.createGain(); r.g.gain.value = 0; this.ac.createMediaElementSource(v).connect(r.g); r.g.connect(this.master); r.g.connect(this.ac.destination) // sound goes into the stream mix
+        r.stop = () => { v.pause(); v.removeAttribute('src'); v.load(); r.g.disconnect() }
+        await new Promise((ok, bad) => { v.onloadeddata = ok; v.onerror = () => bad(new Error('This video could not be played.')) })
+        if (l.start) v.currentTime = l.start
+        if (l.autoplay !== false) await v.play().catch(() => {})
+        r.el = v; r.path = path; this.onVideo?.()
+      } else { const url = URL.createObjectURL(new Blob([await api.invoke('file:read', l.src)])); r.stop = () => URL.revokeObjectURL(url); const i = new Image(); i.src = url; await i.decode(); r.el = i }
     }
   }
 

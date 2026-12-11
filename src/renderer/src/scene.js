@@ -124,4 +124,33 @@ export function gamePreset(g, lay) {
   const set = { ...(lay.v ? V : H), fps: 60, bitrate: 9000, ...(g.pc ? {} : { capFps: 60, maxSize: 1920, capBitrate: 12, mode: 'app', appMode: 'guard', pkg: g.pkg }) }
   return { set, scene: S(`${g.name} · ${lay.name}`, lay.make(base, g), { bgBlur: lay.bg || (g.portrait && !lay.v) }) }
 }
+
+// ---- YouTube review templates: the video takes the place of the phone; the camera and fades work like the game presets ----
+const ytv = o => L('video', { name: 'YouTube video', yt: '', ytq: 1080, sound: true, loop: false, duck: true, duckTo: 0.3, fit: 'contain', ...o })
+const nowRev = o => L('lower', { name: 'Now reviewing', title: 'Now reviewing', sub: 'Video title · Channel', style: 'bar', color: '#ff0033', hold: 0, ...o })
+export const REVIEWS = [
+  { id: 'side', name: 'Side cam · fade', v: false, make: () => [ytv({ x: 0.35, y: 0.5, w: 0.7, h: 1, fit: 'cover' }), sideCam({ x: 0.82, w: 0.36, fade: [0.45, 0, 0, 0] }), nowRev({ x: 0.24, y: 0.88, w: 0.4 })] },
+  { id: 'full', name: 'Full video · facecam', v: false, make: () => [ytv({ w: 1, h: 1, fit: 'cover' }), cam({ x: 0.88, y: 0.78, w: 0.2, h: 0.356, radius: 0.5, border: 5, borderColor: '#ffffff', shadow: 0.5, face: { ...FACE_ON, zoom: 1.5 } })] },
+  { id: 'react', name: 'Reaction · cam bottom fade', v: false, make: () => [ytv({ x: 0.5, y: 0.42, w: 0.84, h: 0.75, radius: 0.025, shadow: 0.6 }),
+    cam({ x: 0.5, y: 0.86, w: 1, h: 0.28, fade: [0, 0, 0.6, 0], face: { ...FACE_ON } }), text('REACTING LIVE', { x: 0.1, y: 0.06, h: 0.05, bg: '#ff0033', color: '#ffffff' })], bg: '#0b0b0f', bg2: '#1c1c22' },
+  { id: 'split', name: 'Split · video + big cam', v: false, make: () => [ytv({ x: 0.36, y: 0.47, w: 0.66, h: 0.66, radius: 0.025, shadow: 0.6 }),
+    cam({ x: 0.85, y: 0.47, w: 0.27, h: 0.66, radius: 0.05, shadow: 0.5, face: { ...FACE_ON } }), nowRev({ x: 0.36, y: 0.9, w: 0.5 })], bg: '#111114', bg2: '#26262b' },
+  { id: 'theater', name: 'Theater · cinematic bars', v: false, make: () => [ytv({ w: 1, h: 1, fit: 'cover' }),
+    L('color', { name: 'Top bar', x: 0.5, y: 0.055, w: 1, h: 0.11, color: '#000000' }), L('color', { name: 'Bottom bar', x: 0.5, y: 0.945, w: 1, h: 0.11, color: '#000000' }),
+    cam({ x: 0.92, y: 0.945, w: 0.09, h: 0.16, radius: 0.5, border: 3, face: { ...FACE_ON, zoom: 1.6 } }), text('NOW REVIEWING', { x: 0.12, y: 0.055, h: 0.05, color: '#ffffff' })] },
+  { id: 'podcast', name: 'Big face · video inset', v: false, make: () => [cam({ name: 'Webcam · full', w: 1, h: 1, fade: [0, 0, 0.55, 0], face: { ...FACE_ON } }),
+    ytv({ x: 0.7, y: 0.4, w: 0.52, h: 0.52, radius: 0.03, border: 4, borderColor: '#ffffff', shadow: 0.6 }), nowRev({ x: 0.7, y: 0.78, w: 0.42 })] },
+  { id: 'chat', name: 'Review + cam + chat', v: false, make: () => [ytv({ x: 0.36, y: 0.5, w: 0.68, h: 0.68, radius: 0.025, shadow: 0.6 }),
+    cam({ x: 0.85, y: 0.3, w: 0.26, h: 0.34, radius: 0.06, face: { ...FACE_ON } }), L('chat', { x: 0.85, y: 0.73, w: 0.26, h: 0.44 })], bg: '#0b0b0f', bg2: '#202026' },
+  { id: 'vtop', name: 'Video top · face fade', v: true, make: () => [ytv({ x: 0.5, y: 0.3, w: 1, h: 0.36, fit: 'cover' }),
+    cam({ x: 0.5, y: 0.74, w: 1, h: 0.52, fade: [0, 0, 0.4, 0], face: { ...FACE_ON } }), text('REACTING', { x: 0.5, y: 0.08, h: 0.035, bg: '#ff0033' })] },
+  { id: 'vface', name: 'Face top · video below', v: true, make: () => [cam({ x: 0.5, y: 0.2, w: 1, h: 0.4, fade: [0, 0, 0, 0.35], face: { ...FACE_ON } }),
+    ytv({ x: 0.5, y: 0.62, w: 0.94, h: 0.3, radius: 0.04, shadow: 0.6 }), nowRev({ x: 0.5, y: 0.86, w: 0.8, h: 0.07 })], bg: '#0b0b0f', bg2: '#1c1c22' },
+  { id: 'vfull', name: 'Fullscreen · face bubble', v: true, make: () => [ytv({ w: 1, h: 1, fit: 'cover' }), cam({ x: 0.5, y: 0.82, w: 0.4, h: 0.225, radius: 0.5, border: 6, borderColor: '#ffffff', face: { ...FACE_ON, zoom: 1.5 } })] }
+]
+export function reviewPreset(lay, info) {
+  const layers = lay.make().map(l => l.type === 'video' && info?.url ? { ...l, yt: info.url, name: info.title || l.name }
+    : l.type === 'lower' && info?.title ? { ...l, title: info.title.length > 48 ? info.title.slice(0, 46) + '…' : info.title, sub: info.channel || '' } : l)
+  return { set: { ...(lay.v ? V : H), fps: 60, bitrate: 9000 }, scene: S(`YouTube review · ${lay.name}`, layers, { bg: lay.bg || '#0b0b0f', bg2: lay.bg2 || '' }) }
+}
 export const STUDIO = ['Phone · blurred backdrop', 'Just chatting · cam + phone', 'Starting soon', 'Be right back', 'Vertical · Phone fullscreen', 'Vertical · Phone framed + facecam', 'Vertical · Just chatting']

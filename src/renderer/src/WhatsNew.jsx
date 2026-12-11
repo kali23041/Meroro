@@ -7,6 +7,11 @@ import { VERSION } from './Brand'
 const api = window.api
 const L = (title, desc, go, tag) => ({ title, desc, go, tag })
 export const RELEASES = [
+  { v: '1.14.0', items: [
+    L('YouTube review templates', 'Browse presets → YouTube review: 10 layouts (side cam fade, reaction, split, theater, big face, vertical) where the video takes the phone’s place. Paste the link and the “Now reviewing” bar fills in the title.', {}, 'Scenes'),
+    L('YouTube video source', 'Add source → YouTube video: paste a link and Load. It saves once in up to 4K, then plays from disk, so there’s no buffering or ads mid-review.', {}, 'Sources'),
+    L('Video playback controls', 'Play, pause, seek, skip 10 s, speed and “start here” for any video source, plus lower or pause the video automatically while you talk.', {}, 'Sources'),
+  ] },
   { v: '1.13.0', items: [
     L('Android camera as webcam', 'Add source → Android camera: use the phone’s back or front camera as a sharp, low-delay webcam over USB or Wi-Fi debugging (Android 12+). Face tracking and every webcam setting work with it.', {}, 'Sources'),
     L('iPhone camera as webcam', 'Add source → iPhone camera: Continuity Camera on Mac, wireless and built in, or any iPhone over Wi-Fi.', {}, 'Sources'),

@@ -1,6 +1,6 @@
 // Pop-up windows: source settings (with live preview), scene settings, and the floating chat window.
 import { useEffect, useRef, useState } from 'react'
-import { Play, RefreshCw, RotateCcw, X, Image as ImageIcon, Smartphone, MessageSquare, BellRing, Globe, Trash2, GripHorizontal, Sparkles, Gamepad2 } from 'lucide-react'
+import { Play, Pause, SkipBack, Rewind, FastForward, Flag, Download, RefreshCw, RotateCcw, X, Image as ImageIcon, Smartphone, MessageSquare, BellRing, Globe, Trash2, GripHorizontal, Sparkles, Gamepad2 } from 'lucide-react'
 import { Button, Input, Row, Segmented, Select, Switch, Slider, cx } from './ui'
 import { SIZES } from './scene'
 import { FaceControls } from './Face'
@@ -43,11 +43,19 @@ function Preview({ d, eng, thumb }) {
     return () => { on = false; st?.getTracks().forEach(t => t.stop()) }
   }, [d.type, d.src])
   useEffect(() => { // image / video file
-    if (!['image', 'video'].includes(d.type) || !d.src) return setUrl('')
+    if (d.type !== 'image' || !d.src) return setUrl('')
     let u
     api.invoke('file:read', d.src).then(b => { u = URL.createObjectURL(new Blob([b])); setUrl(u) }).catch(() => {})
     return () => u && URL.revokeObjectURL(u)
   }, [d.type, d.src])
+  useEffect(() => { // video / YouTube: mirror the studio's own player (no second copy, always in sync)
+    if (d.type !== 'video') return
+    let raf, last = 0
+    const draw = t => { raf = requestAnimationFrame(draw); if (t - last < 40) return; last = t
+      const e = window.__eng?.videoEl(d.id), c = cv.current; if (!e || !c || !e.videoWidth) return
+      if (c.width !== 640) { c.width = 640 } c.height = 640 * e.videoHeight / e.videoWidth; c.getContext('2d').drawImage(e, 0, 0, c.width, c.height) }
+    raf = requestAnimationFrame(draw); return () => cancelAnimationFrame(raf)
+  }, [d.type, d.id])
   useEffect(() => { // phone: live frame
     if (d.type !== 'phone' && d.type !== 'ios') return
     const t = setInterval(() => { const f = d.type === 'ios' ? eng.current?.ios.frame : eng.current?.frame, c = cv.current; if (!f || !c) return; c.width = 480; c.height = 480 * f.displayHeight / f.displayWidth; try { c.getContext('2d').drawImage(f, 0, 0, c.width, c.height) } catch {} }, 200)
@@ -60,7 +68,7 @@ function Preview({ d, eng, thumb }) {
       {d.type === 'webcam' && <video ref={v} autoPlay muted playsInline className={cx('absolute inset-0 w-full h-full', fit)} />}
       {d.type === 'screen' && thumb && <img src={thumb} className={cx('absolute inset-0 w-full h-full', fit)} draggable={false} />}
       {d.type === 'image' && url && <img src={url} className={cx('absolute inset-0 w-full h-full', fit)} draggable={false} />}
-      {d.type === 'video' && url && <video src={url} autoPlay muted loop className={cx('absolute inset-0 w-full h-full', fit)} />}
+      {d.type === 'video' && <canvas ref={cv} className={cx('absolute inset-0 w-full h-full', fit)} />}
       {(d.type === 'phone' || d.type === 'ios') && <canvas ref={cv} className={cx('absolute inset-0 w-full h-full', fit)} />}
       {d.type === 'goal' && <div className="w-[80%] h-8 rounded-full bg-black/60 overflow-hidden relative"><div className="stripes absolute inset-y-0 left-0" style={{ width: Math.min(100, (100 * d.cur) / (d.target || 1)) + '%', background: d.color }} /><span className="absolute inset-0 flex items-center justify-between px-3 text-[12px] font-bold text-white"><span>{d.label}</span><span>{d.prefix}{d.cur} / {d.prefix}{d.target}</span></span></div>}
       {d.type === 'lower' && <div className="absolute left-4 bottom-6 flex items-stretch"><span className="w-1.5" style={{ background: d.color }} /><span className="bg-zinc-900/90 px-3 py-1.5"><span className="block text-[15px] font-extrabold text-white">{d.title}</span><span className="block text-[11px] text-zinc-300">{d.sub}</span></span></div>}
@@ -68,7 +76,7 @@ function Preview({ d, eng, thumb }) {
       {d.type === 'color' && <div className="absolute inset-0" style={{ background: `linear-gradient(135deg,${d.color},${d.color2 || d.color})` }} />}
       {d.type === 'text' && <span className="px-4 py-1.5 rounded-full text-[20px] font-bold" style={{ color: d.color, background: d.bgOn ? d.bg : 'transparent' }}>{(d.text || '').replace('{time}', new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))}</span>}
       {Ic && <span className="flex flex-col items-center gap-2 text-[12px] text-zinc-500"><Ic size={26} />{d.type === 'phone' ? 'Shows once capture is running' : d.type === 'ios' ? 'Shows once the iPhone is connected' : d.type === 'browser' ? d.src || 'No URL yet' : d.name}</span>}
-      {['image', 'video', 'screen', 'webcam'].includes(d.type) && !url && !thumb && d.type !== 'webcam' && <span className="text-[12px] text-zinc-500">Nothing chosen yet</span>}
+      {['image', 'screen'].includes(d.type) && !url && !thumb && <span className="text-[12px] text-zinc-500">Nothing chosen yet</span>}
     </div>
   )
 }
@@ -96,6 +104,64 @@ function MoveRoom({ id }) {
   return <p className="text-[10.5px] leading-snug text-amber-300/90">{!r.x && !r.y ? 'The picture fills its box exactly, so there is nothing to move. Zoom in, or use Fit.' : !r.x ? 'Left / right: no room — the picture already fills the width. Up / down works.' : 'Up / down: no room — the picture already fills the height. Left / right works.'}</p>
 }
 
+const fmt = t => !isFinite(t) ? '0:00' : `${Math.floor(t / 3600) ? Math.floor(t / 3600) + ':' : ''}${String(Math.floor(t / 60) % 60).padStart(Math.floor(t / 3600) ? 2 : 1, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`
+// Video and YouTube review sources: link + load, transport controls, and how the sound behaves while you talk
+function VideoFields({ d, up }) {
+  const [link, setLink] = useState(d.yt || ''), [info, setInfo] = useState(null), [err, setErr] = useState(''), [st, setSt] = useState({ t: 0, dur: 0, paused: true, ready: false }), [, tick] = useState(0)
+  const isYt = d.yt !== undefined
+  useEffect(() => setLink(d.yt || ''), [d.yt])
+  useEffect(() => { if (!d.yt) return setInfo(null); setErr(''); api.invoke('ytdl:info', d.yt).then(setInfo, e => setErr(String(e.message).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''))) }, [d.yt])
+  useEffect(() => { const t = setInterval(() => { const E = window.__eng, v = E?.videoEl(d.id); setSt(v ? { t: v.currentTime, dur: v.duration, paused: v.paused, ready: true, rate: v.playbackRate } : { t: 0, dur: 0, paused: true, ready: false }); tick(n => n + 1) }, 250); return () => clearInterval(t) }, [d.id])
+  const ctl = (c, a) => window.__eng?.videoCtl(d.id, c, a)
+  const id = (d.yt || '').match(/(?:youtu\.be\/|v=|\/shorts\/|\/live\/|\/embed\/)([\w-]{11})/)?.[1], p = window.__eng?.ytp?.[id] || window.__eng?.ytp?._install, lerr = window.__eng?.ytErr?.[d.id]
+  const load = () => { const v = link.trim(); if (!v) return; if (!/(youtu\.be\/|youtube\.com\/)|^[\w-]{11}$/.test(v)) return setErr('Paste a YouTube link, like youtube.com/watch?v=…'); setErr(''); up({ yt: v, start: 0 }) }
+  const B = ({ on, title, children, primary }) => <button title={title} onClick={on} disabled={!st.ready} className={cx('h-8 rounded-lg grid place-items-center transition-colors disabled:opacity-40', primary ? 'w-11 bg-white text-black hover:bg-zinc-200' : 'w-9 bg-white/[0.06] text-zinc-200 hover:bg-white/[0.12]')}>{children}</button>
+  return <>
+    {isYt && <>
+      <Row label="YouTube link"><Input className="flex-1" value={link} placeholder="https://youtube.com/watch?v=…" onChange={e => setLink(e.target.value)} onKeyDown={e => e.key === 'Enter' && load()} />
+        <Button className="h-8" onClick={load}><Download size={12} />Load</Button></Row>
+      <Row label="Quality"><Select className="flex-1" value={String(d.ytq || 1080)} onChange={v => up({ ytq: +v })} options={[['720', '720p (fastest)'], ['1080', '1080p'], ['1440', '1440p'], ['2160', '4K']]} /></Row>
+      {(info || err || lerr) && <div className="flex gap-2.5 items-center rounded-xl bg-white/[0.04] p-2">
+        {info?.thumb && <img src={info.thumb} className="w-[86px] h-[48px] rounded-md object-cover shrink-0" draggable={false} />}
+        <div className="min-w-0 flex-1">
+          {info && <><div className="text-[12px] font-medium text-zinc-100 line-clamp-2">{info.title}</div><div className="text-[11px] text-zinc-500">{info.channel}{info.duration ? ' · ' + fmt(info.duration) : ''}{info.live ? ' · Live streams can’t be loaded' : ''}</div></>}
+          {(err || lerr) && <div className="text-[11px] text-red-300">{err || lerr}</div>}
+          {!st.ready && !err && !lerr && p && <div className="mt-1"><div className="h-1 rounded bg-white/10 overflow-hidden"><div className="h-full bg-[#ff0033] transition-all" style={{ width: p.pct + '%' }} /></div>
+            <div className="text-[10px] text-zinc-500 mt-0.5">{p.stage}{p.pct < 100 ? ` · ${Math.round(p.pct)}%` : ''}{p.speed ? ' · ' + p.speed : ''}{p.eta && p.pct < 100 ? ' · ' + p.eta + ' left' : ''}</div></div>}
+        </div>
+        {lerr && <Button className="h-8" onClick={() => window.__eng?.reopen(d.id)}><RefreshCw size={12} />Retry</Button>}
+      </div>}
+      <div className="text-[11px] text-zinc-500 -mt-1">Saved once to your Mac, then it plays from disk: no buffering, ads or stutter while you review.</div>
+    </>}
+    <div className="rounded-xl bg-white/[0.04] p-2.5 space-y-2">
+      <div className="flex items-center gap-2 text-[11px] tabular-nums text-zinc-400">
+        <span className="w-12">{fmt(st.t)}</span>
+        <input type="range" min={0} max={st.dur || 0} step={0.1} value={st.t} disabled={!st.ready} onChange={e => ctl('seek', +e.target.value)} className="flex-1 accent-white" />
+        <span className="w-12 text-right">{fmt(st.dur)}</span>
+      </div>
+      <div className="flex items-center gap-1.5">
+        <B on={() => ctl('restart')} title="From the start"><SkipBack size={14} /></B>
+        <B on={() => ctl('skip', -10)} title="Back 10 s"><Rewind size={14} /></B>
+        <B primary on={() => ctl('toggle')} title="Play / pause">{st.paused ? <Play size={15} fill="currentColor" /> : <Pause size={15} fill="currentColor" />}</B>
+        <B on={() => ctl('skip', 10)} title="Forward 10 s"><FastForward size={14} /></B>
+        <B on={() => up({ start: Math.floor(st.t) })} title="Start here next time"><Flag size={14} /></B>
+        <span className="flex-1" />
+        <Select className="w-[84px]" value={String(st.rate || 1)} onChange={v => ctl('rate', +v)} options={[['0.5', '0.5×'], ['0.75', '0.75×'], ['1', '1×'], ['1.25', '1.25×'], ['1.5', '1.5×'], ['2', '2×']]} />
+      </div>
+      {!!d.start && <div className="text-[10px] text-zinc-500">Starts at {fmt(d.start)} · <button className="underline" onClick={() => up({ start: 0 })}>reset</button></div>}
+    </div>
+    <Row label="Play its sound"><span className="flex-1 text-[11px] text-zinc-500">Into the stream and your speakers</span><Switch checked={d.sound ?? isYt} onChange={sound => up({ sound })} /></Row>
+    {(d.sound ?? isYt) && <>
+      <Row label="Sound volume"><Slider value={d.vol ?? 1} onChange={vol => up({ vol })} max={1.5} /></Row>
+      <Row label="Lower when I talk"><span className="flex-1 text-[11px] text-zinc-500">Your voice stays on top</span><Switch checked={!!d.duck} onChange={duck => up({ duck })} /></Row>
+      {d.duck && <Row label="Lower to"><Slider value={d.duckTo ?? 0.25} onChange={duckTo => up({ duckTo })} max={1} format={v => Math.round(v * 100) + '%'} /></Row>}
+    </>}
+    <Row label="Pause when I talk"><span className="flex-1 text-[11px] text-zinc-500">Carries on when you stop</span><Switch checked={!!d.talkPause} onChange={talkPause => up({ talkPause })} /></Row>
+    <Row label="Play on load"><span className="flex-1" /><Switch checked={d.autoplay !== false} onChange={autoplay => up({ autoplay })} /></Row>
+    <Row label="Loop"><span className="flex-1" /><Switch checked={d.loop ?? !isYt} onChange={loop => up({ loop })} /></Row>
+  </>
+}
+
 export function SourceFields({ d, up, inline, cams = [], maps = {}, app, front, scenes = [], cap, ready, onRestart, onRefresh, onUseApp, onKeymap, sx, setx, micList, onCapture }) {
   const [shots, setShots] = useState([]), [iosList, setIosList] = useState(null)
   useEffect(() => { if (d.type === 'screen') api.invoke('screen:thumbs').then(setShots).catch(() => {}) }, [d.type])
@@ -112,7 +178,7 @@ export function SourceFields({ d, up, inline, cams = [], maps = {}, app, front, 
           {d.type === 'webcam' && <FaceControls l={d} up={up} />}
           {d.type === 'screen' && <Row label="Capture"><Select className="flex-1" value={d.src || ''} onChange={src => up({ src, name: shots.find(x => x.id === src)?.name || d.name })}
             options={[['', 'Choose screen or window…'], ...shots.map(x => [x.id, x.name]), ...(d.src && !shots.some(x => x.id === d.src) ? [[d.src, d.name]] : [])]} /></Row>}
-          {(d.type === 'image' || d.type === 'video') && <Row label="File">
+          {(d.type === 'image' || (d.type === 'video' && d.yt === undefined)) && <Row label="File">
             <span className="flex-1 truncate text-[12px] text-zinc-400">{d.src?.split(/[\\/]/).pop() || 'None'}</span>
             <Button onClick={async () => { const src = await api.invoke('file:pick', d.type); if (src) up({ src }) }}><ImageIcon size={12} />Choose</Button>
           </Row>}
@@ -141,11 +207,7 @@ export function SourceFields({ d, up, inline, cams = [], maps = {}, app, front, 
               options={d.type === 'webcam' ? [['720', '720p'], ['1080', '1080p'], ['1440', '1440p / 2K'], ['2160', '4K']] : [['', 'Native (sharpest)'], ['2160', '4K'], ['1440', '1440p / 2K'], ['1080', '1080p']]} /></Row>
             <Row label="Frame rate"><Select className="flex-1" value={String(d.capFps || 30)} onChange={v => up({ capFps: +v })} options={[['30', '30 fps'], ['60', '60 fps']]} /></Row>
           </>}
-          {d.type === 'video' && <>
-            <Row label="Play its sound"><span className="flex-1 text-[11px] text-zinc-500">Into the stream and your speakers</span><Switch checked={!!d.sound} onChange={sound => up({ sound })} /></Row>
-            {d.sound && <Row label="Sound volume"><Slider value={d.vol ?? 1} onChange={vol => up({ vol })} max={1.5} /></Row>}
-            <Row label="Loop"><span className="flex-1" /><Switch checked={d.loop !== false} onChange={loop => up({ loop })} /></Row>
-          </>}
+          {d.type === 'video' && <VideoFields d={d} up={up} />}
           {MEDIA.includes(d.type) && <>
             <Row label="Zoom"><Slider value={d.zoom ?? 1} onChange={zoom => up({ zoom })} min={0.5} max={3} step={0.01} format={v => v.toFixed(2) + '×'} />
               <Button className="h-8 px-2" disabled={(d.zoom ?? 1) === 1} title="Back to 1×" onClick={() => up({ zoom: 1, zx: 0.5, zy: 0.5 })}><RotateCcw size={12} /></Button></Row>

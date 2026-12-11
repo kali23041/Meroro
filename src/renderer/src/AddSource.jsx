@@ -1,6 +1,6 @@
 // "Add source" window: pick a kind of source, then (for screens, windows, cameras) pick exactly which one.
 import { useEffect, useState } from 'react'
-import { Mic, Volume2, Play, Captions, PanelBottom, Target, EyeOff, Layers, TabletSmartphone, Usb, Cast, Download, Loader2, Smartphone, Webcam, Monitor, AppWindow, Image as ImageIcon, Film, Globe, MessageSquare, BellRing, Type, Clock, Palette, X, ChevronLeft, RefreshCw, Camera, Aperture, Wifi } from 'lucide-react'
+import { MonitorPlay as Youtube, Mic, Volume2, Play, Captions, PanelBottom, Target, EyeOff, Layers, TabletSmartphone, Usb, Cast, Download, Loader2, Smartphone, Webcam, Monitor, AppWindow, Image as ImageIcon, Film, Globe, MessageSquare, BellRing, Type, Clock, Palette, X, ChevronLeft, RefreshCw, Camera, Aperture, Wifi } from 'lucide-react'
 import { Button, Input, Tabs, cx } from './ui'
 import { newLayer } from './scene'
 import { AppIcon } from './Library'
@@ -11,7 +11,7 @@ const api = window.api
 const KINDS = [
   ['phone', 'Android', 'Android phone · USB or Wi-Fi', Smartphone], ['ios', 'iPhone / iPad', 'USB (Mac) or AirPlay', TabletSmartphone],
   ['droidcam', 'Android camera', 'Phone as webcam · USB or Wi-Fi', Camera], ['icam', 'iPhone camera', 'Phone as webcam · wireless', Aperture], ['screen', 'Screen', 'A whole display', Monitor], ['window', 'Window', 'One app window', AppWindow],
-  ['mic', 'Microphone', 'Voice input · voice changer', Mic], ['webcam', 'Webcam', 'Camera / facecam', Webcam], ['sound', 'Sound effect', 'Whoosh, coin, ding…', Volume2], ['image', 'Image', 'PNG, JPG, GIF', ImageIcon], ['video', 'Video file', 'MP4, MOV, WebM', Film],
+  ['mic', 'Microphone', 'Voice input · voice changer', Mic], ['webcam', 'Webcam', 'Camera / facecam', Webcam], ['sound', 'Sound effect', 'Whoosh, coin, ding…', Volume2], ['image', 'Image', 'PNG, JPG, GIF', ImageIcon], ['video', 'Video file', 'MP4, MOV, WebM', Film], ['youtube', 'YouTube video', 'Paste a link · for reviews', Youtube],
   ['browser', 'Web page', 'Alerts, widgets', Globe], ['chat', 'YouTube chat', 'Live chat box', MessageSquare], ['alert', 'Alert box', 'Super Chat pop-up', BellRing],
   ['text', 'Text', 'Title or label', Type], ['clock', 'Clock', 'Live time', Clock], ['color', 'Color', 'Solid or gradient', Palette],
   ['lower', 'Lower third', 'Name that slides in', PanelBottom], ['goal', 'Goal bar', 'Super Chat / member goal', Target], ['caption', 'Live captions', 'Your voice as text', Captions], ['mask', 'Blur box', 'Hide an area on stream', EyeOff], ['scene', 'Scene', 'Reuse another scene', Layers]
@@ -28,6 +28,7 @@ export default function AddSource({ only, cams, onPick, onClose, front, meta, on
   const choose = async k => {
     if (['screen', 'window', 'ios', 'mic', 'sound', 'droidcam', 'icam'].includes(k)) return setKind(k)
     if (k === 'image' || k === 'video') { const src = await api.invoke('file:pick', k); return src && add(k, { src, name: src.split(/[\\/]/).pop() }) }
+    if (k === 'youtube') return add('video', { yt: '', name: 'YouTube video', sound: true, loop: false })
     add(k)
   }
   const list = (shots || []).filter(x => x.id.startsWith(tab))

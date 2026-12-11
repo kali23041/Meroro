@@ -12,6 +12,7 @@ import { Chat } from './chat'
 import { iosUsb, iosStart, iosStop, stopWatch, uxplayPath, installUxplay } from './ios'
 import { adb, listDevices, listApps, foreground, deviceInfo, overlayApps, cleanOn, cleanOff, perf, appInfo, appAction, screenshot, Session, FFMPEG, ADB } from './phone'
 import { setupPhoneCams } from './phonecam'
+import { setupYoutube } from './youtube'
 
 const mac = process.platform === 'darwin'
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required')
@@ -82,6 +83,7 @@ ipcMain.on('settings:set', (_, s) => {
 // ---- phone ----
 ipcMain.handle('devices', () => listDevices())
 setupPhoneCams(send)
+setupYoutube(send)
 // ---- wireless adb: adb exits 0 even on failure, so the output text decides ----
 const hostPort = (a, port) => { a = a.trim().replace(/^adb\s+(connect|pair)\s+/, ''); return /:\d+$/.test(a) ? a : `${a}:${port}` }
 // macOS Local Network privacy: the adb server inherits the permission of whichever app started it.
